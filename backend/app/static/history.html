@@ -1,135 +1,495 @@
 <!DOCTYPE html>
 <html lang="fr">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Historique des Prédictions</title>
-<script src="https://cdn.tailwindcss.com"></script>
-</head>
-<body class="bg-gray-100">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Historique des Prédictions - ObesiTrack</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css"
+      rel="stylesheet"
+    />
+    <style>
+      .gradient-bg {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      }
+      .card-shadow {
+        box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1),
+          0 10px 10px -5px rgba(0, 0, 0, 0.04);
+      }
+      .history-card {
+        transition: all 0.3s ease;
+      }
+      .history-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.15);
+      }
+      .prediction-badge {
+        background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+      }
+      .date-badge {
+        background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+      }
+      .empty-state {
+        background: linear-gradient(135deg, #f3f4f6 0%, #e5e7eb 100%);
+      }
+    </style>
+  </head>
+  <body
+    class="bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50 min-h-screen"
+  >
+    <!-- 导航栏 -->
+    <nav class="gradient-bg text-white shadow-lg">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex justify-between items-center h-16">
+          <div class="flex items-center space-x-8">
+            <div class="flex items-center">
+              <i class="fas fa-history text-2xl mr-2"></i>
+              <span class="font-bold text-lg">ObesiTrack</span>
+            </div>
+            <div class="hidden md:flex space-x-4">
+              <button
+                onclick="window.location.href='prediction.html'"
+                class="flex items-center px-4 py-2 rounded-lg bg-white/10 hover:bg-white/20 transition-all duration-200 backdrop-blur-sm"
+              >
+                <i class="fas fa-chart-line mr-2"></i>
+                Prédiction
+              </button>
+              <button
+                onclick="window.location.href='history.html'"
+                class="flex items-center px-4 py-2 rounded-lg bg-white/30 hover:bg-white/40 transition-all duration-200 backdrop-blur-sm"
+              >
+                <i class="fas fa-history mr-2"></i>
+                Historique
+              </button>
+              <button
+                onclick="window.location.href='profile.html'"
+                class="flex items-center px-4 py-2 rounded-lg bg-white/10 hover:bg-white/20 transition-all duration-200 backdrop-blur-sm"
+              >
+                <i class="fas fa-user mr-2"></i>
+                Profil
+              </button>
+            </div>
+          </div>
+          <div class="flex items-center space-x-4">
+            <div id="adminLinkContainer"></div>
+            <button
+              id="logoutBtn"
+              class="flex items-center px-4 py-2 rounded-lg bg-red-500/80 hover:bg-red-600/80 transition-all duration-200 backdrop-blur-sm"
+            >
+              <i class="fas fa-sign-out-alt mr-2"></i>
+              Déconnexion
+            </button>
+          </div>
+        </div>
+      </div>
+    </nav>
 
-<!-- Header -->
-<header class="bg-blue-600 text-white p-4 flex justify-between items-center">
-  <h1 class="text-xl font-bold">Historique des Prédictions</h1>
-  <div class="relative inline-block text-left">
-    <button id="menuBtn" class="bg-blue-700 px-4 py-2 rounded hover:bg-blue-800">
-      Menu ▼
-    </button>
-    <div id="dropdownMenu" class="hidden absolute right-0 mt-2 w-48 bg-white text-black rounded shadow-lg z-50">
-      <a href="prediction.html" class="block px-4 py-2 hover:bg-gray-200">Prédiction</a>
-      <a href="history.html" class="block px-4 py-2 hover:bg-gray-200">Historique</a>
-      <a href="profile.html" class="block px-4 py-2 hover:bg-gray-200">Profil</a>
-      <div id="adminLinkContainer"></div>
-      <button id="logoutBtn" class="w-full text-left px-4 py-2 hover:bg-gray-200">Logout</button>
+    <!-- 主要内容 -->
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <!-- 页面标题 -->
+      <div class="text-center mb-8">
+        <h1 class="text-4xl font-bold text-gray-800 mb-2">
+          Historique des Prédictions
+        </h1>
+        <p class="text-gray-600">
+          Consultez toutes vos évaluations précédentes
+        </p>
+      </div>
+
+      <!-- 统计卡片 -->
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+        <div class="bg-white/80 backdrop-blur-sm rounded-2xl p-6 card-shadow">
+          <div class="flex items-center">
+            <div
+              class="w-12 h-12 bg-gradient-to-r from-blue-500 to-purple-600 rounded-full flex items-center justify-center"
+            >
+              <i class="fas fa-chart-bar text-white text-xl"></i>
+            </div>
+            <div class="ml-4">
+              <p class="text-2xl font-bold text-gray-800" id="totalCount">0</p>
+              <p class="text-gray-600 text-sm">Total</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-white/80 backdrop-blur-sm rounded-2xl p-6 card-shadow">
+          <div class="flex items-center">
+            <div
+              class="w-12 h-12 bg-gradient-to-r from-green-500 to-emerald-600 rounded-full flex items-center justify-center"
+            >
+              <i class="fas fa-calendar-day text-white text-xl"></i>
+            </div>
+            <div class="ml-4">
+              <p class="text-2xl font-bold text-gray-800" id="todayCount">0</p>
+              <p class="text-gray-600 text-sm">Aujourd'hui</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-white/80 backdrop-blur-sm rounded-2xl p-6 card-shadow">
+          <div class="flex items-center">
+            <div
+              class="w-12 h-12 bg-gradient-to-r from-orange-500 to-red-500 rounded-full flex items-center justify-center"
+            >
+              <i class="fas fa-calendar-week text-white text-xl"></i>
+            </div>
+            <div class="ml-4">
+              <p class="text-2xl font-bold text-gray-800" id="weekCount">0</p>
+              <p class="text-gray-600 text-sm">Cette semaine</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-white/80 backdrop-blur-sm rounded-2xl p-6 card-shadow">
+          <div class="flex items-center">
+            <div
+              class="w-12 h-12 bg-gradient-to-r from-purple-500 to-pink-500 rounded-full flex items-center justify-center"
+            >
+              <i class="fas fa-star text-white text-xl"></i>
+            </div>
+            <div class="ml-4">
+              <p class="text-2xl font-bold text-gray-800" id="lastPrediction">
+                -
+              </p>
+              <p class="text-gray-600 text-sm">Dernière</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 历史记录列表 -->
+      <div class="bg-white/80 backdrop-blur-sm rounded-2xl card-shadow p-8">
+        <div class="flex items-center justify-between mb-6">
+          <h2 class="text-2xl font-bold text-gray-800 flex items-center">
+            <i class="fas fa-list-ul mr-3 text-blue-500"></i>
+            Mes Prédictions
+          </h2>
+          <div class="flex items-center space-x-4">
+            <button
+              onclick="loadHistory()"
+              class="flex items-center px-4 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition-colors"
+            >
+              <i class="fas fa-sync-alt mr-2"></i>
+              Actualiser
+            </button>
+          </div>
+        </div>
+
+        <!-- 加载状态 -->
+        <div id="loadingState" class="text-center py-12">
+          <div
+            class="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"
+          ></div>
+          <p class="mt-4 text-gray-600">Chargement des données...</p>
+        </div>
+
+        <!-- 空状态 -->
+        <div id="emptyState" class="hidden text-center py-12">
+          <div
+            class="w-24 h-24 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-6"
+          >
+            <i class="fas fa-chart-line text-gray-400 text-3xl"></i>
+          </div>
+          <h3 class="text-xl font-semibold text-gray-700 mb-2">
+            Aucune prédiction trouvée
+          </h3>
+          <p class="text-gray-500 mb-6">
+            Commencez par faire votre première évaluation
+          </p>
+          <button
+            onclick="window.location.href='prediction.html'"
+            class="inline-flex items-center px-6 py-3 bg-gradient-to-r from-blue-600 to-purple-600 text-white rounded-xl hover:from-blue-700 hover:to-purple-700 transition-all duration-200"
+          >
+            <i class="fas fa-plus mr-2"></i>
+            Nouvelle Prédiction
+          </button>
+        </div>
+
+        <!-- 历史记录列表 -->
+        <ul id="historyList" class="space-y-4"></ul>
+      </div>
     </div>
-  </div>
-</header>
 
-<!-- Main Content -->
-<main class="max-w-3xl mx-auto mt-8 bg-white p-6 rounded shadow">
-  <h1 class="text-2xl font-bold mb-4">Mon Historique</h1>
-  <ul id="historyList" class="space-y-4"></ul>
-</main>
+    <!-- 详情模态框 -->
+    <div
+      id="modal"
+      class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4"
+    >
+      <div
+        class="bg-white rounded-2xl shadow-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto"
+      >
+        <div class="p-6 border-b border-gray-200">
+          <div class="flex items-center justify-between">
+            <h2 class="text-2xl font-bold text-gray-800 flex items-center">
+              <i class="fas fa-info-circle mr-3 text-blue-500"></i>
+              Détails de la Prédiction
+            </h2>
+            <button
+              onclick="closeModal()"
+              class="w-8 h-8 bg-gray-100 hover:bg-gray-200 rounded-full flex items-center justify-center transition-colors"
+            >
+              <i class="fas fa-times text-gray-600"></i>
+            </button>
+          </div>
+        </div>
 
-<!-- Popup Modal -->
-<div id="modal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-  <div class="bg-white p-6 rounded shadow max-w-lg w-full relative">
-    <button onclick="closeModal()" class="absolute top-2 right-2 text-gray-600 hover:text-gray-900 font-bold">&times;</button>
-    <h2 class="text-xl font-bold mb-4">Détails de la Prédiction</h2>
-    <div id="modalContent" class="text-gray-800"></div>
-  </div>
-</div>
+        <div id="modalContent" class="p-6">
+          <!-- 内容将在这里动态插入 -->
+        </div>
+      </div>
+    </div>
 
-<script>
-const token = localStorage.getItem("token");
-if (!token) window.location.href = "login.html";
+    <script>
+      const token = localStorage.getItem("token");
+      if (!token) window.location.href = "login.html";
 
-// Dropdown toggle
-const menuBtn = document.getElementById("menuBtn");
-const dropdownMenu = document.getElementById("dropdownMenu");
-menuBtn.addEventListener("click", () => {
-  dropdownMenu.classList.toggle("hidden");
-});
+      // 登出功能
+      document.getElementById("logoutBtn").addEventListener("click", () => {
+        if (confirm("Êtes-vous sûr de vouloir vous déconnecter ?")) {
+          localStorage.clear();
+          window.location.href = "login.html";
+        }
+      });
 
-// Logout button
-document.getElementById("logoutBtn").addEventListener("click", () => {
-  localStorage.clear();
-  window.location.href = "login.html";
-});
+      // 添加管理员面板链接
+      const role = (localStorage.getItem("role") || "user").toUpperCase();
+      if (role === "ADMIN") {
+        const adminContainer = document.getElementById("adminLinkContainer");
+        const a = document.createElement("a");
+        a.href = "admin-dashboard.html";
+        a.className =
+          "flex items-center px-4 py-2 rounded-lg bg-yellow-500/80 hover:bg-yellow-600/80 transition-all duration-200 backdrop-blur-sm";
+        a.innerHTML = '<i class="fas fa-cog mr-2"></i>Admin';
+        adminContainer.appendChild(a);
+      }
 
-// Add Admin Dashboard link if user is admin
-const role = (localStorage.getItem("role") || "user").toUpperCase();
-if (role === "ADMIN") {
-  const adminContainer = document.getElementById("adminLinkContainer");
-  const a = document.createElement("a");
-  a.href = "admin-dashboard.html";
-  a.textContent = "Admin Dashboard";
-  a.className = "block px-4 py-2 hover:bg-gray-200";
-  adminContainer.appendChild(a);
-}
+      // 加载历史记录
+      async function loadHistory() {
+        const loadingState = document.getElementById("loadingState");
+        const emptyState = document.getElementById("emptyState");
+        const historyList = document.getElementById("historyList");
 
-async function loadHistory() {
-  try {
-    const res = await fetch("http://127.0.0.1:8000/predictions/my-predictions", {
-      headers: { Authorization: `Bearer ${token}` }
-    });
+        loadingState.classList.remove("hidden");
+        emptyState.classList.add("hidden");
+        historyList.innerHTML = "";
 
-    if (!res.ok) {
-      alert("Erreur lors du chargement de l'historique");
-      return;
-    }
+        try {
+          const res = await fetch(
+            "http://127.0.0.1:8000/predictions/my-predictions",
+            {
+              headers: { Authorization: `Bearer ${token}` },
+            }
+          );
 
-    const predictions = await res.json();
-    const list = document.getElementById("historyList");
-    list.innerHTML = "";
+          if (!res.ok) {
+            throw new Error("Erreur lors du chargement");
+          }
 
-    predictions.forEach((pred) => {
-      const item = document.createElement("li");
-      item.className = "p-4 border rounded bg-gray-50 cursor-pointer hover:bg-gray-100";
-      item.innerHTML = `
-        <p><strong>Date :</strong> ${new Date(pred.created_at).toLocaleString()}</p>
-        <p><strong>Classe prédite :</strong> ${pred.prediction}</p>
+          const predictions = await res.json();
+          loadingState.classList.add("hidden");
+
+          if (predictions.length === 0) {
+            emptyState.classList.remove("hidden");
+            return;
+          }
+
+          // 更新统计数据
+          updateStats(predictions);
+
+          // 显示历史记录
+          predictions.forEach((pred, index) => {
+            const item = document.createElement("li");
+            item.className =
+              "history-card bg-white rounded-xl p-6 border border-gray-200 cursor-pointer hover:border-blue-300";
+
+            const predictionClass = getPredictionClass(pred.prediction);
+            const date = new Date(pred.created_at);
+
+            item.innerHTML = `
+        <div class="flex items-center justify-between">
+          <div class="flex items-center space-x-4">
+            <div class="w-12 h-12 bg-gradient-to-r from-blue-500 to-purple-600 rounded-full flex items-center justify-center">
+              <span class="text-white font-bold text-lg">${index + 1}</span>
+            </div>
+            <div>
+              <h3 class="font-semibold text-gray-800">Prédiction #${
+                pred.id || index + 1
+              }</h3>
+              <p class="text-sm text-gray-600">
+                <i class="fas fa-clock mr-1"></i>
+                ${date.toLocaleString("fr-FR", {
+                  year: "numeric",
+                  month: "long",
+                  day: "numeric",
+                  hour: "2-digit",
+                  minute: "2-digit",
+                })}
+              </p>
+            </div>
+          </div>
+          <div class="flex items-center space-x-3">
+            <span class="prediction-badge text-white px-3 py-1 rounded-full text-sm font-medium">
+              ${predictionClass}
+            </span>
+            <span class="date-badge text-white px-3 py-1 rounded-full text-sm">
+              ${date.toLocaleDateString("fr-FR")}
+            </span>
+            <i class="fas fa-chevron-right text-gray-400"></i>
+          </div>
+        </div>
       `;
-      item.addEventListener("click", () => openModal(pred));
-      list.appendChild(item);
-    });
-  } catch(err) {
-    console.error(err);
-    alert("Erreur serveur");
-  }
-}
 
-function openModal(pred) {
-  const modal = document.getElementById("modal");
-  const modalContent = document.getElementById("modalContent");
+            item.addEventListener("click", () => openModal(pred));
+            historyList.appendChild(item);
+          });
+        } catch (err) {
+          console.error(err);
+          loadingState.classList.add("hidden");
+          alert("Erreur lors du chargement de l'historique");
+        }
+      }
 
-  let probs = {};
-  if (typeof pred.probabilities === "string") {
-    try { probs = JSON.parse(pred.probabilities); } 
-    catch (err) { console.error("Erreur parsing probabilities:", err); }
-  } else if (typeof pred.probabilities === "object") {
-    probs = pred.probabilities;
-  }
+      // 获取预测类别显示名称
+      function getPredictionClass(prediction) {
+        const classes = {
+          Normal_Weight: "Poids Normal",
+          Overweight_Level_I: "Surpoids I",
+          Overweight_Level_II: "Surpoids II",
+          Obesity_Type_I: "Obésité Type I",
+          Obesity_Type_II: "Obésité Type II",
+          Obesity_Type_III: "Obésité Type III",
+          Insufficient_Weight: "Poids Insuffisant",
+        };
+        return classes[prediction] || prediction;
+      }
 
-  const probsText = Object.entries(probs)
-    .map(([cls, value]) => `${cls} : ${(value * 100).toFixed(2)}%`)
-    .join("<br>");
+      // 更新统计数据
+      function updateStats(predictions) {
+        const today = new Date().toDateString();
+        const weekAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000);
 
-  modalContent.innerHTML = `
-    <p><strong>Date :</strong> ${new Date(pred.created_at).toLocaleString()}</p>
-    <p><strong>Classe prédite :</strong> ${pred.prediction}</p>
-    <p><strong>Probabilités :</strong><br>${probsText}</p>
+        const todayCount = predictions.filter(
+          (p) => new Date(p.created_at).toDateString() === today
+        ).length;
+        const weekCount = predictions.filter(
+          (p) => new Date(p.created_at) >= weekAgo
+        ).length;
+        const lastPrediction =
+          predictions.length > 0
+            ? getPredictionClass(predictions[0].prediction)
+            : "-";
+
+        document.getElementById("totalCount").textContent = predictions.length;
+        document.getElementById("todayCount").textContent = todayCount;
+        document.getElementById("weekCount").textContent = weekCount;
+        document.getElementById("lastPrediction").textContent = lastPrediction;
+      }
+
+      // 打开模态框
+      function openModal(pred) {
+        const modal = document.getElementById("modal");
+        const modalContent = document.getElementById("modalContent");
+
+        let probs = {};
+        if (typeof pred.probabilities === "string") {
+          try {
+            probs = JSON.parse(pred.probabilities);
+          } catch (err) {
+            console.error("Erreur parsing probabilities:", err);
+          }
+        } else if (typeof pred.probabilities === "object") {
+          probs = pred.probabilities;
+        }
+
+        const date = new Date(pred.created_at);
+
+        modalContent.innerHTML = `
+    <div class="space-y-6">
+      <!-- 基本信息 -->
+      <div class="bg-gradient-to-r from-blue-50 to-purple-50 rounded-xl p-6">
+        <h3 class="text-lg font-semibold text-gray-800 mb-4 flex items-center">
+          <i class="fas fa-info-circle mr-2 text-blue-500"></i>
+          Informations Générales
+        </h3>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-sm font-medium text-gray-600">Date et Heure</label>
+            <p class="text-gray-800 font-medium">${date.toLocaleString(
+              "fr-FR",
+              {
+                year: "numeric",
+                month: "long",
+                day: "numeric",
+                hour: "2-digit",
+                minute: "2-digit",
+              }
+            )}</p>
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-gray-600">Classe Prédite</label>
+            <span class="inline-block bg-gradient-to-r from-green-500 to-emerald-600 text-white px-3 py-1 rounded-full text-sm font-medium">
+              ${getPredictionClass(pred.prediction)}
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 概率分布 -->
+      <div class="bg-gradient-to-r from-purple-50 to-pink-50 rounded-xl p-6">
+        <h3 class="text-lg font-semibold text-gray-800 mb-4 flex items-center">
+          <i class="fas fa-chart-pie mr-2 text-purple-500"></i>
+          Distribution des Probabilités
+        </h3>
+        <div class="space-y-3">
+          ${Object.entries(probs)
+            .map(
+              ([cls, value]) => `
+            <div class="flex items-center justify-between">
+              <span class="text-gray-700 font-medium">${getPredictionClass(
+                cls
+              )}</span>
+              <div class="flex items-center space-x-3">
+                <div class="w-32 bg-gray-200 rounded-full h-2">
+                  <div class="bg-gradient-to-r from-purple-500 to-pink-500 h-2 rounded-full" 
+                       style="width: ${value * 100}%"></div>
+                </div>
+                <span class="text-gray-600 font-medium w-12 text-right">${(
+                  value * 100
+                ).toFixed(1)}%</span>
+              </div>
+            </div>
+          `
+            )
+            .join("")}
+        </div>
+      </div>
+
+      <!-- 建议 -->
+      <div class="bg-gradient-to-r from-green-50 to-blue-50 rounded-xl p-6">
+        <h3 class="text-lg font-semibold text-gray-800 mb-4 flex items-center">
+          <i class="fas fa-lightbulb mr-2 text-green-500"></i>
+          Recommandations
+        </h3>
+        <div class="text-gray-700">
+          <p>Basé sur votre prédiction "<strong>${getPredictionClass(
+            pred.prediction
+          )}</strong>", nous recommandons de consulter un professionnel de la santé pour obtenir des conseils personnalisés.</p>
+        </div>
+      </div>
+    </div>
   `;
 
-  modal.classList.remove("hidden");
-}
+        modal.classList.remove("hidden");
+      }
 
-function closeModal() {
-  document.getElementById("modal").classList.add("hidden");
-}
+      // 关闭模态框
+      function closeModal() {
+        document.getElementById("modal").classList.add("hidden");
+      }
 
-loadHistory();
-</script>
-
-</body>
+      // 页面加载时获取数据
+      loadHistory();
+    </script>
+  </body>
 </html>

@@ -1,196 +1,562 @@
 <!DOCTYPE html>
 <html lang="fr">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Prédiction d’Obésité</title>
-<script src="https://cdn.tailwindcss.com"></script>
-<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-</head>
-<body class="bg-gray-100">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Prédiction d'Obésité</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css"
+      rel="stylesheet"
+    />
+    <style>
+      .gradient-bg {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      }
+      .card-hover {
+        transition: all 0.3s ease;
+      }
+      .card-hover:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1),
+          0 10px 10px -5px rgba(0, 0, 0, 0.04);
+      }
+      .input-focus:focus {
+        border-color: #667eea;
+        box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+      }
+      .btn-primary {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        transition: all 0.3s ease;
+      }
+      .btn-primary:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 10px 15px -3px rgba(102, 126, 234, 0.3);
+      }
+    </style>
+  </head>
+  <body class="min-h-screen gradient-bg">
+    <!-- Header -->
+    <header
+      class="bg-white/10 backdrop-blur-md text-white p-4 flex justify-between items-center shadow-lg"
+    >
+      <div class="flex items-center space-x-3">
+        <i class="fas fa-chart-line text-2xl"></i>
+        <h1 class="text-2xl font-bold">Prédiction d'Obésité</h1>
+      </div>
+      <div class="relative inline-block text-left">
+        <button
+          id="menuBtn"
+          class="bg-white/20 backdrop-blur-sm px-4 py-2 rounded-lg hover:bg-white/30 transition-all duration-200 flex items-center space-x-2"
+        >
+          <i class="fas fa-bars"></i>
+          <span>Menu</span>
+        </button>
+        <div
+          id="dropdownMenu"
+          class="hidden absolute right-0 mt-2 w-48 bg-white text-gray-800 rounded-xl shadow-xl z-50 overflow-hidden"
+        >
+          <a
+            href="history.html"
+            class="block px-4 py-3 hover:bg-gray-100 transition-colors duration-200 flex items-center space-x-2"
+          >
+            <i class="fas fa-history"></i>
+            <span>Historique</span>
+          </a>
+          <a
+            href="profile.html"
+            class="block px-4 py-3 hover:bg-gray-100 transition-colors duration-200 flex items-center space-x-2"
+          >
+            <i class="fas fa-user"></i>
+            <span>Profil</span>
+          </a>
+          <div id="adminLinkContainer"></div>
+          <button
+            id="logoutBtn"
+            class="w-full text-left px-4 py-3 hover:bg-gray-100 transition-colors duration-200 flex items-center space-x-2"
+          >
+            <i class="fas fa-sign-out-alt"></i>
+            <span>Déconnexion</span>
+          </button>
+        </div>
+      </div>
+    </header>
 
-<!-- Header -->
-<header class="bg-blue-600 text-white p-4 flex justify-between items-center">
-  <h1 class="text-xl font-bold">Prédiction d’Obésité</h1>
-  <div class="relative inline-block text-left">
-    <button id="menuBtn" class="bg-blue-700 px-4 py-2 rounded hover:bg-blue-800">
-      Menu ▼
-    </button>
-    <div id="dropdownMenu" class="hidden absolute right-0 mt-2 w-48 bg-white text-black rounded shadow-lg z-50">
-      <a href="history.html" class="block px-4 py-2 hover:bg-gray-200">Historique</a>
-      <a href="profile.html" class="block px-4 py-2 hover:bg-gray-200">Profil</a>
-      <div id="adminLinkContainer"></div> <!-- Admin link will be inserted here -->
-      <button id="logoutBtn" class="w-full text-left px-4 py-2 hover:bg-gray-200">Logout</button>
-    </div>
-  </div>
-</header>
+    <!-- Main Content -->
+    <main class="container mx-auto mt-8 p-4 max-w-6xl">
+      <!-- Form Card -->
+      <div
+        class="bg-white/95 backdrop-blur-sm rounded-2xl shadow-2xl p-8 card-hover"
+      >
+        <div class="text-center mb-8">
+          <h2 class="text-3xl font-bold text-gray-800 mb-2">
+            Analyse de Prédiction
+          </h2>
+          <p class="text-gray-600">
+            Remplissez les informations ci-dessous pour obtenir une prédiction
+            personnalisée
+          </p>
+        </div>
 
-<!-- Main Content -->
-<main class="container mx-auto mt-10 p-4">
-  <form
-    id="predictionForm"
-    class="grid grid-cols-1 md:grid-cols-2 gap-4 bg-white p-6 rounded shadow"
-  >
-    <!-- Form fields -->
-    <select id="gender" required class="p-2 border rounded">
-      <option value="">Genre</option>
-      <option value="Male">Homme</option>
-      <option value="Female">Femme</option>
-    </select>
-    <input type="number" id="age" placeholder="Âge" required class="p-2 border rounded"/>
-    <input type="number" id="height" placeholder="Taille (cm)" required class="p-2 border rounded"/>
-    <input type="number" id="weight" placeholder="Poids (kg)" required class="p-2 border rounded"/>
-    <select id="family_history_with_overweight" required class="p-2 border rounded">
-      <option value="">Antécédents familiaux</option>
-      <option value="yes">Oui</option>
-      <option value="no">Non</option>
-    </select>
-    <select id="favc" required class="p-2 border rounded">
-      <option value="">Aliments riches en calories</option>
-      <option value="yes">Oui</option>
-      <option value="no">Non</option>
-    </select>
-    <input type="number" id="fcvc" placeholder="Fréquence légumes" required class="p-2 border rounded"/>
-    <input type="number" id="ncp" placeholder="Repas principaux" required class="p-2 border rounded"/>
-    <select id="caec" required class="p-2 border rounded">
-      <option value="">Snacking</option>
-      <option value="Always">Toujours</option>
-      <option value="Frequently">Souvent</option>
-      <option value="Sometimes">Parfois</option>
-      <option value="no">Jamais</option>
-    </select>
-    <select id="smoke" required class="p-2 border rounded">
-      <option value="">Fumeur</option>
-      <option value="yes">Oui</option>
-      <option value="no">Non</option>
-    </select>
-    <input type="number" id="ch2o" placeholder="Eau (litres)" required class="p-2 border rounded"/>
-    <select id="scc" required class="p-2 border rounded">
-      <option value="">Suivi calories</option>
-      <option value="yes">Oui</option>
-      <option value="no">Non</option>
-    </select>
-    <input type="number" id="faf" placeholder="Activité physique (0-10)" min="0" max="10" required class="p-2 border rounded"/>
-    <input type="number" id="tue" placeholder="Temps écran (0-10)" min="0" max="10" required class="p-2 border rounded"/>
-    <select id="calc" required class="p-2 border rounded">
-      <option value="">Consommation d’alcool</option>
-      <option value="no">Jamais</option>
-      <option value="Sometimes">Parfois</option>
-      <option value="Frequently">Souvent</option>
-    </select>
-    <button type="submit" class="col-span-full bg-blue-600 text-white py-3 rounded hover:bg-blue-700">Prédire</button>
-  </form>
+        <form id="predictionForm" class="space-y-6">
+          <!-- Personal Information Section -->
+          <div
+            class="bg-gradient-to-r from-blue-50 to-purple-50 p-6 rounded-xl"
+          >
+            <h3
+              class="text-xl font-semibold text-gray-800 mb-4 flex items-center"
+            >
+              <i class="fas fa-user-circle mr-2 text-blue-600"></i>
+              Informations Personnelles
+            </h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+              <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2"
+                  >Genre</label
+                >
+                <select
+                  id="gender"
+                  required
+                  class="w-full p-3 border border-gray-300 rounded-lg focus:outline-none input-focus"
+                >
+                  <option value="">Sélectionner</option>
+                  <option value="Male">Homme</option>
+                  <option value="Female">Femme</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2"
+                  >Âge</label
+                >
+                <input
+                  type="number"
+                  id="age"
+                  placeholder="Âge"
+                  required
+                  class="w-full p-3 border border-gray-300 rounded-lg focus:outline-none input-focus"
+                />
+              </div>
+              <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2"
+                  >Taille (cm)</label
+                >
+                <input
+                  type="number"
+                  id="height"
+                  placeholder="Taille"
+                  required
+                  class="w-full p-3 border border-gray-300 rounded-lg focus:outline-none input-focus"
+                />
+              </div>
+              <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2"
+                  >Poids (kg)</label
+                >
+                <input
+                  type="number"
+                  id="weight"
+                  placeholder="Poids"
+                  required
+                  class="w-full p-3 border border-gray-300 rounded-lg focus:outline-none input-focus"
+                />
+              </div>
+            </div>
+          </div>
 
-  <!-- Result -->
-  <div id="result" class="mt-6 bg-white p-4 rounded shadow hidden">
-    <h2 class="text-xl font-bold mb-2">Graphique des probabilités</h2>
-    <canvas id="probChart"></canvas>
-    <h2 class="text-xl font-bold mt-4 mb-2">Résultats détaillés</h2>
-    <p id="obesityClass" class="font-semibold"></p>
-    <div id="probabilities" class="mt-2"></div>
-  </div>
-</main>
+          <!-- Health Information Section -->
+          <div class="bg-gradient-to-r from-green-50 to-teal-50 p-6 rounded-xl">
+            <h3
+              class="text-xl font-semibold text-gray-800 mb-4 flex items-center"
+            >
+              <i class="fas fa-heartbeat mr-2 text-green-600"></i>
+              Informations de Santé
+            </h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2"
+                  >Antécédents familiaux</label
+                >
+                <select
+                  id="family_history_with_overweight"
+                  required
+                  class="w-full p-3 border border-gray-300 rounded-lg focus:outline-none input-focus"
+                >
+                  <option value="">Sélectionner</option>
+                  <option value="yes">Oui</option>
+                  <option value="no">Non</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2"
+                  >Aliments riches en calories</label
+                >
+                <select
+                  id="favc"
+                  required
+                  class="w-full p-3 border border-gray-300 rounded-lg focus:outline-none input-focus"
+                >
+                  <option value="">Sélectionner</option>
+                  <option value="yes">Oui</option>
+                  <option value="no">Non</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2"
+                  >Fréquence légumes</label
+                >
+                <input
+                  type="number"
+                  id="fcvc"
+                  placeholder="Fréquence"
+                  required
+                  class="w-full p-3 border border-gray-300 rounded-lg focus:outline-none input-focus"
+                />
+              </div>
+            </div>
+          </div>
 
-<script>
-  // Check token
-  const token = localStorage.getItem("token");
-  if (!token) window.location.href = "login.html";
+          <!-- Lifestyle Section -->
+          <div class="bg-gradient-to-r from-orange-50 to-red-50 p-6 rounded-xl">
+            <h3
+              class="text-xl font-semibold text-gray-800 mb-4 flex items-center"
+            >
+              <i class="fas fa-running mr-2 text-orange-600"></i>
+              Mode de Vie
+            </h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2"
+                  >Repas principaux</label
+                >
+                <input
+                  type="number"
+                  id="ncp"
+                  placeholder="Nombre de repas"
+                  required
+                  class="w-full p-3 border border-gray-300 rounded-lg focus:outline-none input-focus"
+                />
+              </div>
+              <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2"
+                  >Snacking</label
+                >
+                <select
+                  id="caec"
+                  required
+                  class="w-full p-3 border border-gray-300 rounded-lg focus:outline-none input-focus"
+                >
+                  <option value="">Sélectionner</option>
+                  <option value="Always">Toujours</option>
+                  <option value="Frequently">Souvent</option>
+                  <option value="Sometimes">Parfois</option>
+                  <option value="no">Jamais</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2"
+                  >Fumeur</label
+                >
+                <select
+                  id="smoke"
+                  required
+                  class="w-full p-3 border border-gray-300 rounded-lg focus:outline-none input-focus"
+                >
+                  <option value="">Sélectionner</option>
+                  <option value="yes">Oui</option>
+                  <option value="no">Non</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2"
+                  >Eau (litres)</label
+                >
+                <input
+                  type="number"
+                  id="ch2o"
+                  placeholder="Consommation d'eau"
+                  required
+                  class="w-full p-3 border border-gray-300 rounded-lg focus:outline-none input-focus"
+                />
+              </div>
+              <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2"
+                  >Suivi calories</label
+                >
+                <select
+                  id="scc"
+                  required
+                  class="w-full p-3 border border-gray-300 rounded-lg focus:outline-none input-focus"
+                >
+                  <option value="">Sélectionner</option>
+                  <option value="yes">Oui</option>
+                  <option value="no">Non</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2"
+                  >Activité physique (0-10)</label
+                >
+                <input
+                  type="number"
+                  id="faf"
+                  placeholder="Niveau d'activité"
+                  min="0"
+                  max="10"
+                  required
+                  class="w-full p-3 border border-gray-300 rounded-lg focus:outline-none input-focus"
+                />
+              </div>
+              <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2"
+                  >Temps écran (0-10)</label
+                >
+                <input
+                  type="number"
+                  id="tue"
+                  placeholder="Temps d'écran"
+                  min="0"
+                  max="10"
+                  required
+                  class="w-full p-3 border border-gray-300 rounded-lg focus:outline-none input-focus"
+                />
+              </div>
+              <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2"
+                  >Consommation d'alcool</label
+                >
+                <select
+                  id="calc"
+                  required
+                  class="w-full p-3 border border-gray-300 rounded-lg focus:outline-none input-focus"
+                >
+                  <option value="">Sélectionner</option>
+                  <option value="no">Jamais</option>
+                  <option value="Sometimes">Parfois</option>
+                  <option value="Frequently">Souvent</option>
+                </select>
+              </div>
+            </div>
+          </div>
 
-  // Get role and normalize to uppercase
-  const role = (localStorage.getItem("role") || "user").toUpperCase();
+          <!-- Submit Button -->
+          <div class="text-center">
+            <button
+              type="submit"
+              class="btn-primary text-white px-8 py-4 rounded-xl font-semibold text-lg shadow-lg flex items-center space-x-2 mx-auto"
+            >
+              <i class="fas fa-magic"></i>
+              <span>Générer la Prédiction</span>
+            </button>
+          </div>
+        </form>
+      </div>
 
-  // Dropdown toggle
-  const menuBtn = document.getElementById("menuBtn");
-  const dropdownMenu = document.getElementById("dropdownMenu");
-  menuBtn.addEventListener("click", () => {
-    dropdownMenu.classList.toggle("hidden");
-  });
+      <!-- Result Card -->
+      <div
+        id="result"
+        class="mt-8 bg-white/95 backdrop-blur-sm rounded-2xl shadow-2xl p-8 hidden card-hover"
+      >
+        <div class="text-center mb-6">
+          <h2
+            class="text-3xl font-bold text-gray-800 mb-2 flex items-center justify-center"
+          >
+            <i class="fas fa-chart-pie mr-3 text-purple-600"></i>
+            Résultats de Prédiction
+          </h2>
+          <div
+            class="w-24 h-1 bg-gradient-to-r from-purple-600 to-blue-600 mx-auto rounded-full"
+          ></div>
+        </div>
 
-  // Logout button
-  document.getElementById("logoutBtn").addEventListener("click", () => {
-    localStorage.clear();
-    window.location.href = "login.html";
-  });
+        <!-- Prediction Class -->
+        <div
+          class="bg-gradient-to-r from-purple-100 to-blue-100 p-6 rounded-xl mb-6"
+        >
+          <h3 class="text-xl font-semibold text-gray-800 mb-2">
+            Classification Prédite
+          </h3>
+          <p id="obesityClass" class="text-2xl font-bold text-purple-700"></p>
+        </div>
 
-  // Add Admin Dashboard link if user is admin
-  if (role === "ADMIN") {
-    const adminContainer = document.getElementById("adminLinkContainer");
-    const a = document.createElement("a");
-    a.href = "admin-dashboard.html";
-    a.textContent = "Admin Dashboard";
-    a.className = "block px-4 py-2 hover:bg-gray-200";
-    adminContainer.appendChild(a);
-  }
+        <!-- Chart -->
+        <div class="bg-white p-6 rounded-xl shadow-lg mb-6">
+          <h3 class="text-xl font-semibold text-gray-800 mb-4 text-center">
+            Graphique des Probabilités
+          </h3>
+          <div class="relative h-96">
+            <canvas id="probChart"></canvas>
+          </div>
+        </div>
 
-  let probChart = null;
+        <!-- Detailed Probabilities -->
+        <div class="bg-gradient-to-r from-gray-50 to-gray-100 p-6 rounded-xl">
+          <h3 class="text-xl font-semibold text-gray-800 mb-4">
+            Probabilités Détaillées
+          </h3>
+          <div
+            id="probabilities"
+            class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"
+          ></div>
+        </div>
+      </div>
+    </main>
 
-  document.getElementById("predictionForm").addEventListener("submit", async (e) => {
-    e.preventDefault();
+    <script>
+      // Check token
+      const token = localStorage.getItem("token");
+      if (!token) window.location.href = "login.html";
 
-    const data = {
-      gender: document.getElementById("gender").value,
-      age: Number(document.getElementById("age").value),
-      height: Number(document.getElementById("height").value),
-      weight: Number(document.getElementById("weight").value),
-      family_history_with_overweight: document.getElementById("family_history_with_overweight").value,
-      favc: document.getElementById("favc").value,
-      fcvc: Number(document.getElementById("fcvc").value),
-      ncp: Number(document.getElementById("ncp").value),
-      caec: document.getElementById("caec").value,
-      smoke: document.getElementById("smoke").value,
-      ch2o: Number(document.getElementById("ch2o").value),
-      scc: document.getElementById("scc").value,
-      faf: Number(document.getElementById("faf").value),
-      tue: Number(document.getElementById("tue").value),
-      calc: document.getElementById("calc").value,
-    };
+      // Get role and normalize to uppercase
+      const role = (localStorage.getItem("role") || "user").toUpperCase();
 
-    try {
-      const res = await fetch("http://127.0.0.1:8000/predictions/", {
-        method: "POST",
-        headers: { "Content-Type": "application/json", Authorization: "Bearer " + token },
-        body: JSON.stringify(data),
+      // Dropdown toggle
+      const menuBtn = document.getElementById("menuBtn");
+      const dropdownMenu = document.getElementById("dropdownMenu");
+      menuBtn.addEventListener("click", () => {
+        dropdownMenu.classList.toggle("hidden");
       });
 
-      let result;
-      try { result = await res.json(); } catch { result = { detail: "Invalid response from server" }; }
+      // Close dropdown when clicking outside
+      document.addEventListener("click", (e) => {
+        if (!menuBtn.contains(e.target) && !dropdownMenu.contains(e.target)) {
+          dropdownMenu.classList.add("hidden");
+        }
+      });
 
-      if (res.ok) {
-        const probDiv = document.getElementById("probabilities");
-        probDiv.innerHTML = "";
-        document.getElementById("obesityClass").innerText = "Classe prédite : " + result.prediction;
+      // Logout button
+      document.getElementById("logoutBtn").addEventListener("click", () => {
+        localStorage.clear();
+        window.location.href = "login.html";
+      });
 
-        const labels = Object.keys(result.probabilities);
-        const values = Object.values(result.probabilities).map(v => (v*100).toFixed(2));
-
-        labels.forEach((cls, idx) => {
-          const p = document.createElement("p");
-          p.innerText = `${cls} : ${values[idx]}%`;
-          probDiv.appendChild(p);
-        });
-
-        document.getElementById("result").classList.remove("hidden");
-
-        if (probChart) probChart.destroy();
-        const ctx = document.getElementById("probChart").getContext("2d");
-        probChart = new Chart(ctx, {
-          type: "bar",
-          data: {
-            labels: labels,
-            datasets: [{ label: "Probabilité (%)", data: values, backgroundColor: "rgba(59, 130, 246, 0.7)" }]
-          },
-          options: { responsive: true, scales: { y: { beginAtZero: true, max: 100 } } }
-        });
-
-      } else {
-        alert("Erreur : " + (result.detail || "Impossible de prédire"));
+      // Add Admin Dashboard link if user is admin
+      if (role === "ADMIN") {
+        const adminContainer = document.getElementById("adminLinkContainer");
+        const a = document.createElement("a");
+        a.href = "admin-dashboard.html";
+        a.className =
+          "block px-4 py-3 hover:bg-gray-100 transition-colors duration-200 flex items-center space-x-2";
+        a.innerHTML = '<i class="fas fa-cog"></i><span>Admin Dashboard</span>';
+        adminContainer.appendChild(a);
       }
-    } catch (err) {
-      console.error("Fetch failed:", err);
-      alert("Erreur serveur : " + err.message);
-    }
-  });
-</script>
 
-</body>
+      let probChart = null;
+
+      document
+        .getElementById("predictionForm")
+        .addEventListener("submit", async (e) => {
+          e.preventDefault();
+
+          const data = {
+            gender: document.getElementById("gender").value,
+            age: Number(document.getElementById("age").value),
+            height: Number(document.getElementById("height").value),
+            weight: Number(document.getElementById("weight").value),
+            family_history_with_overweight: document.getElementById(
+              "family_history_with_overweight"
+            ).value,
+            favc: document.getElementById("favc").value,
+            fcvc: Number(document.getElementById("fcvc").value),
+            ncp: Number(document.getElementById("ncp").value),
+            caec: document.getElementById("caec").value,
+            smoke: document.getElementById("smoke").value,
+            ch2o: Number(document.getElementById("ch2o").value),
+            scc: document.getElementById("scc").value,
+            faf: Number(document.getElementById("faf").value),
+            tue: Number(document.getElementById("tue").value),
+            calc: document.getElementById("calc").value,
+          };
+
+          try {
+            const res = await fetch("http://127.0.0.1:8000/predictions/", {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+                Authorization: "Bearer " + token,
+              },
+              body: JSON.stringify(data),
+            });
+
+            let result;
+            try {
+              result = await res.json();
+            } catch {
+              result = { detail: "Invalid response from server" };
+            }
+
+            if (res.ok) {
+              const probDiv = document.getElementById("probabilities");
+              probDiv.innerHTML = "";
+              document.getElementById("obesityClass").innerText =
+                result.prediction;
+
+              const labels = Object.keys(result.probabilities);
+              const values = Object.values(result.probabilities).map((v) =>
+                (v * 100).toFixed(2)
+              );
+
+              labels.forEach((cls, idx) => {
+                const probCard = document.createElement("div");
+                probCard.className =
+                  "bg-white p-4 rounded-lg shadow-md text-center";
+                probCard.innerHTML = `
+            <div class="text-sm font-medium text-gray-600 mb-1">${cls}</div>
+            <div class="text-2xl font-bold text-purple-600">${values[idx]}%</div>
+          `;
+                probDiv.appendChild(probCard);
+              });
+
+              document.getElementById("result").classList.remove("hidden");
+              document
+                .getElementById("result")
+                .scrollIntoView({ behavior: "smooth" });
+
+              if (probChart) probChart.destroy();
+              const ctx = document.getElementById("probChart").getContext("2d");
+              probChart = new Chart(ctx, {
+                type: "doughnut",
+                data: {
+                  labels: labels,
+                  datasets: [
+                    {
+                      data: values,
+                      backgroundColor: [
+                        "#667eea",
+                        "#764ba2",
+                        "#f093fb",
+                        "#f5576c",
+                        "#4facfe",
+                        "#00f2fe",
+                      ],
+                      borderWidth: 0,
+                    },
+                  ],
+                },
+                options: {
+                  responsive: true,
+                  maintainAspectRatio: false,
+                  plugins: {
+                    legend: {
+                      position: "bottom",
+                      labels: {
+                        padding: 20,
+                        font: {
+                          size: 14,
+                        },
+                      },
+                    },
+                  },
+                },
+              });
+            } else {
+              alert("Erreur : " + (result.detail || "Impossible de prédire"));
+            }
+          } catch (err) {
+            console.error("Fetch failed:", err);
+            alert("Erreur serveur : " + err.message);
+          }
+        });
+    </script>
+  </body>
 </html>

@@ -3,118 +3,334 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Mon Profil</title>
+    <title>Mon Profil - ObesiTrack</title>
     <script src="https://cdn.tailwindcss.com"></script>
+    <link
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css"
+      rel="stylesheet"
+    />
+    <style>
+      .gradient-bg {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      }
+      .card-shadow {
+        box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1),
+          0 10px 10px -5px rgba(0, 0, 0, 0.04);
+      }
+      .input-focus:focus {
+        box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        border-color: #667eea;
+      }
+    </style>
   </head>
-  <body class="bg-gray-100">
-    <header
-      class="bg-blue-600 text-white p-4 flex justify-between items-center"
+  <body
+    class="bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50 min-h-screen"
+  >
+    <!-- 导航栏 -->
+    <nav class="gradient-bg text-white shadow-lg">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex justify-between items-center h-16">
+          <div class="flex items-center space-x-8">
+            <div class="flex items-center">
+              <i class="fas fa-user-circle text-2xl mr-2"></i>
+              <span class="font-bold text-lg">ObesiTrack</span>
+            </div>
+            <div class="hidden md:flex space-x-4">
+              <button
+                onclick="window.location.href='prediction.html'"
+                class="flex items-center px-4 py-2 rounded-lg bg-white/10 hover:bg-white/20 transition-all duration-200 backdrop-blur-sm"
+              >
+                <i class="fas fa-chart-line mr-2"></i>
+                Prédiction
+              </button>
+              <button
+                onclick="window.location.href='history.html'"
+                class="flex items-center px-4 py-2 rounded-lg bg-white/10 hover:bg-white/20 transition-all duration-200 backdrop-blur-sm"
+              >
+                <i class="fas fa-history mr-2"></i>
+                Historique
+              </button>
+              <button
+                onclick="window.location.href='profile.html'"
+                class="flex items-center px-4 py-2 rounded-lg bg-white/30 hover:bg-white/40 transition-all duration-200 backdrop-blur-sm"
+              >
+                <i class="fas fa-user mr-2"></i>
+                Profil
+              </button>
+            </div>
+          </div>
+          <button
+            id="logoutBtn"
+            class="flex items-center px-4 py-2 rounded-lg bg-red-500/80 hover:bg-red-600/80 transition-all duration-200 backdrop-blur-sm"
+          >
+            <i class="fas fa-sign-out-alt mr-2"></i>
+            Déconnexion
+          </button>
+        </div>
+      </div>
+    </nav>
+
+    <!-- 主要内容 -->
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <!-- 页面标题 -->
+      <div class="text-center mb-8">
+        <h1 class="text-4xl font-bold text-gray-800 mb-2">Mon Profil</h1>
+        <p class="text-gray-600">Gérez vos informations personnelles</p>
+      </div>
+
+      <!-- 用户信息卡片 -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <!-- 个人信息卡片 -->
+        <div class="lg:col-span-2">
+          <div class="bg-white rounded-2xl card-shadow p-8">
+            <div class="flex items-center mb-6">
+              <div
+                class="w-12 h-12 bg-gradient-to-r from-blue-500 to-purple-600 rounded-full flex items-center justify-center"
+              >
+                <i class="fas fa-user text-white text-xl"></i>
+              </div>
+              <div class="ml-4">
+                <h2 class="text-2xl font-bold text-gray-800">
+                  Informations Personnelles
+                </h2>
+                <p class="text-gray-600">Mettez à jour vos données</p>
+              </div>
+            </div>
+
+            <form id="profileForm" class="space-y-6">
+              <div class="space-y-4">
+                <div>
+                  <label class="block text-sm font-medium text-gray-700 mb-2">
+                    <i class="fas fa-user mr-2 text-blue-500"></i>
+                    Nom complet
+                  </label>
+                  <input
+                    type="text"
+                    name="full_name"
+                    placeholder="Entrez votre nom complet"
+                    class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none input-focus transition-all duration-200 bg-gray-50 focus:bg-white"
+                    required
+                  />
+                </div>
+
+                <div>
+                  <label class="block text-sm font-medium text-gray-700 mb-2">
+                    <i class="fas fa-envelope mr-2 text-blue-500"></i>
+                    Adresse email
+                  </label>
+                  <input
+                    type="email"
+                    name="email"
+                    placeholder="votre@email.com"
+                    class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none input-focus transition-all duration-200 bg-gray-50 focus:bg-white"
+                    required
+                  />
+                </div>
+
+                <div>
+                  <label class="block text-sm font-medium text-gray-700 mb-2">
+                    <i class="fas fa-lock mr-2 text-blue-500"></i>
+                    Nouveau mot de passe
+                  </label>
+                  <input
+                    type="password"
+                    name="password"
+                    placeholder="Laissez vide si inchangé"
+                    class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none input-focus transition-all duration-200 bg-gray-50 focus:bg-white"
+                  />
+                  <p class="text-sm text-gray-500 mt-1">Minimum 8 caractères</p>
+                </div>
+              </div>
+
+              <button
+                type="submit"
+                class="w-full bg-gradient-to-r from-blue-600 to-purple-600 text-white py-3 px-6 rounded-xl font-semibold hover:from-blue-700 hover:to-purple-700 transform hover:scale-105 transition-all duration-200 shadow-lg"
+              >
+                <i class="fas fa-save mr-2"></i>
+                Mettre à jour le profil
+              </button>
+            </form>
+          </div>
+        </div>
+
+        <!-- 侧边信息卡片 -->
+        <div class="space-y-6">
+          <!-- 统计卡片 -->
+          <div class="bg-white rounded-2xl card-shadow p-6">
+            <h3 class="text-lg font-bold text-gray-800 mb-4 flex items-center">
+              <i class="fas fa-chart-bar mr-2 text-green-500"></i>
+              Statistiques
+            </h3>
+            <div class="space-y-3">
+              <div class="flex justify-between items-center">
+                <span class="text-gray-600">Prédictions totales</span>
+                <span class="font-bold text-blue-600" id="totalPredictions"
+                  >0</span
+                >
+              </div>
+              <div class="flex justify-between items-center">
+                <span class="text-gray-600">Dernière connexion</span>
+                <span class="text-sm text-gray-500" id="lastLogin"
+                  >Aujourd'hui</span
+                >
+              </div>
+              <div class="flex justify-between items-center">
+                <span class="text-gray-600">Membre depuis</span>
+                <span class="text-sm text-gray-500" id="memberSince">2024</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 快速操作卡片 -->
+          <div class="bg-white rounded-2xl card-shadow p-6">
+            <h3 class="text-lg font-bold text-gray-800 mb-4 flex items-center">
+              <i class="fas fa-bolt mr-2 text-yellow-500"></i>
+              Actions Rapides
+            </h3>
+            <div class="space-y-3">
+              <button
+                onclick="window.location.href='prediction.html'"
+                class="w-full flex items-center justify-center px-4 py-3 bg-gradient-to-r from-green-500 to-emerald-600 text-white rounded-xl hover:from-green-600 hover:to-emerald-700 transition-all duration-200"
+              >
+                <i class="fas fa-plus mr-2"></i>
+                Nouvelle Prédiction
+              </button>
+              <button
+                onclick="window.location.href='history.html'"
+                class="w-full flex items-center justify-center px-4 py-3 bg-gradient-to-r from-orange-500 to-red-500 text-white rounded-xl hover:from-orange-600 hover:to-red-600 transition-all duration-200"
+              >
+                <i class="fas fa-history mr-2"></i>
+                Voir l'Historique
+              </button>
+            </div>
+          </div>
+
+          <!-- 安全提示卡片 -->
+          <div
+            class="bg-gradient-to-r from-blue-50 to-indigo-50 rounded-2xl p-6 border border-blue-200"
+          >
+            <h3 class="text-lg font-bold text-gray-800 mb-2 flex items-center">
+              <i class="fas fa-shield-alt mr-2 text-blue-500"></i>
+              Sécurité
+            </h3>
+            <p class="text-sm text-gray-600 mb-3">
+              Protégez votre compte avec un mot de passe fort et unique.
+            </p>
+            <div class="flex items-center text-sm text-green-600">
+              <i class="fas fa-check-circle mr-2"></i>
+              Connexion sécurisée
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 成功提示模态框 -->
+    <div
+      id="successModal"
+      class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50"
     >
-      <div class="flex gap-4">
-        <button
-          onclick="window.location.href='prediction.html'"
-          class="bg-green-500 px-3 py-1 rounded hover:bg-green-600"
+      <div class="bg-white rounded-2xl p-8 max-w-md mx-4 text-center">
+        <div
+          class="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4"
         >
-          Prédiction
-        </button>
+          <i class="fas fa-check text-green-600 text-2xl"></i>
+        </div>
+        <h3 class="text-xl font-bold text-gray-800 mb-2">Succès !</h3>
+        <p class="text-gray-600 mb-6">
+          Votre profil a été mis à jour avec succès.
+        </p>
         <button
-          onclick="window.location.href='history.html'"
-          class="bg-yellow-500 px-3 py-1 rounded hover:bg-yellow-600"
+          onclick="document.getElementById('successModal').classList.add('hidden')"
+          class="bg-gradient-to-r from-blue-600 to-purple-600 text-white px-6 py-2 rounded-xl hover:from-blue-700 hover:to-purple-700 transition-all duration-200"
         >
-          Historique
-        </button>
-        <button
-          onclick="window.location.href='profile.html'"
-          class="bg-indigo-500 px-3 py-1 rounded hover:bg-indigo-600"
-        >
-          Profil
+          Fermer
         </button>
       </div>
-      <button
-        id="logoutBtn"
-        class="bg-red-500 px-4 py-2 rounded hover:bg-red-600"
-      >
-        Logout
-      </button>
-    </header>
-
-    <main class="max-w-lg mx-auto mt-8 bg-white p-6 rounded shadow">
-      <h1 class="text-2xl font-bold mb-4">Mon Profil</h1>
-      <form id="profileForm" class="space-y-4">
-        <input
-          type="text"
-          name="full_name"
-          placeholder="Nom complet"
-          class="w-full p-2 border rounded"
-          required
-        />
-        <input
-          type="email"
-          name="email"
-          placeholder="Email"
-          class="w-full p-2 border rounded"
-          required
-        />
-        <input
-          type="password"
-          name="password"
-          placeholder="Nouveau mot de passe (laisser vide si inchangé)"
-          class="w-full p-2 border rounded"
-        />
-        <button
-          type="submit"
-          class="w-full bg-blue-600 text-white p-2 rounded hover:bg-blue-700"
-        >
-          Mettre à jour
-        </button>
-      </form>
-    </main>
+    </div>
 
     <script>
       const token = localStorage.getItem("token");
       if (!token) window.location.href = "login.html";
 
+      // 登出功能
       document.getElementById("logoutBtn").addEventListener("click", () => {
-        localStorage.clear();
-        window.location.href = "login.html";
+        if (confirm("Êtes-vous sûr de vouloir vous déconnecter ?")) {
+          localStorage.clear();
+          window.location.href = "login.html";
+        }
       });
 
+      // 加载用户资料
       async function loadProfile() {
-        const res = await fetch("http://127.0.0.1:8000/users/me", {
-          headers: { Authorization: `Bearer ${token}` },
-        });
-        if (!res.ok) return;
-        const user = await res.json();
-        document.querySelector('input[name="full_name"]').value =
-          user.full_name;
-        document.querySelector('input[name="email"]').value = user.email;
+        try {
+          const res = await fetch("http://127.0.0.1:8000/users/me", {
+            headers: { Authorization: `Bearer ${token}` },
+          });
+          if (!res.ok) throw new Error("Erreur lors du chargement");
+
+          const user = await res.json();
+          document.querySelector('input[name="full_name"]').value =
+            user.full_name || "";
+          document.querySelector('input[name="email"]').value =
+            user.email || "";
+
+          // 更新统计信息（示例数据）
+          document.getElementById("lastLogin").textContent =
+            new Date().toLocaleDateString("fr-FR");
+          document.getElementById("memberSince").textContent =
+            new Date().getFullYear();
+        } catch (error) {
+          console.error("Erreur:", error);
+        }
       }
 
+      // 表单提交处理
       document
         .getElementById("profileForm")
         .addEventListener("submit", async (e) => {
           e.preventDefault();
-          const formData = new FormData(e.target);
-          const data = Object.fromEntries(formData);
-          if (!data.password) delete data.password;
 
-          const res = await fetch("http://127.0.0.1:8000/users/me", {
-            method: "PUT",
-            headers: {
-              Authorization: `Bearer ${token}`,
-              "Content-Type": "application/json",
-            },
-            body: JSON.stringify(data),
-          });
+          const submitBtn = e.target.querySelector('button[type="submit"]');
+          const originalText = submitBtn.innerHTML;
 
-          if (!res.ok) {
-            alert("Erreur lors de la mise à jour");
-            return;
+          // 显示加载状态
+          submitBtn.innerHTML =
+            '<i class="fas fa-spinner fa-spin mr-2"></i>Mise à jour...';
+          submitBtn.disabled = true;
+
+          try {
+            const formData = new FormData(e.target);
+            const data = Object.fromEntries(formData);
+            if (!data.password) delete data.password;
+
+            const res = await fetch("http://127.0.0.1:8000/users/me", {
+              method: "PUT",
+              headers: {
+                Authorization: `Bearer ${token}`,
+                "Content-Type": "application/json",
+              },
+              body: JSON.stringify(data),
+            });
+
+            if (!res.ok) {
+              throw new Error("Erreur lors de la mise à jour");
+            }
+
+            // 显示成功模态框
+            document.getElementById("successModal").classList.remove("hidden");
+            document.getElementById("successModal").classList.add("flex");
+          } catch (error) {
+            alert("Erreur lors de la mise à jour du profil");
+            console.error("Erreur:", error);
+          } finally {
+            // 恢复按钮状态
+            submitBtn.innerHTML = originalText;
+            submitBtn.disabled = false;
           }
-          alert("Profil mis à jour avec succès !");
-          loadProfile();
         });
 
+      // 页面加载时获取用户数据
       loadProfile();
     </script>
   </body>
