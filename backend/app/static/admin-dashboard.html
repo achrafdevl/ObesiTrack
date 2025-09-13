@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Admin Dashboard - ObesiTrack</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css"
+      rel="stylesheet"
+    />
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              primary: {
+                50: "#eff6ff",
+                500: "#3b82f6",
+                600: "#2563eb",
+                700: "#1d4ed8",
+              },
+            },
+          },
+        },
+      };
+    </script>
+  </head>
+  <body class="bg-gray-50 font-sans">
+    <!-- Sidebar -->
+    <div class="flex h-screen">
+      <div class="w-64 bg-white shadow-lg">
+        <div class="p-6 border-b border-gray-200">
+          <h1 class="text-xl font-bold text-gray-800 flex items-center">
+            <i class="fas fa-chart-line text-primary-600 mr-2"></i>
+            ObesiTrack
+          </h1>
+          <p class="text-sm text-gray-500 mt-1">Admin Dashboard</p>
+        </div>
+
+        <nav class="mt-6">
+          <a
+            href="#"
+            onclick="showSection('users')"
+            id="nav-users"
+            class="flex items-center px-6 py-3 text-primary-600 bg-primary-50 border-r-2 border-primary-600"
+          >
+            <i class="fas fa-users mr-3"></i>
+            Utilisateurs
+          </a>
+          <a
+            href="#"
+            onclick="showSection('predictions')"
+            id="nav-predictions"
+            class="flex items-center px-6 py-3 text-gray-600 hover:bg-gray-50"
+          >
+            <i class="fas fa-brain mr-3"></i>
+            Prédictions
+          </a>
+          <a
+            href="#"
+            onclick="showSection('stats')"
+            id="nav-stats"
+            class="flex items-center px-6 py-3 text-gray-600 hover:bg-gray-50"
+          >
+            <i class="fas fa-chart-bar mr-3"></i>
+            Statistiques
+          </a>
+        </nav>
+      </div>
+
+      <!-- Main Content -->
+      <div class="flex-1 flex flex-col overflow-hidden">
+        <!-- Header -->
+        <header class="bg-white shadow-sm border-b border-gray-200">
+          <div class="flex items-center justify-between px-6 py-4">
+            <div>
+              <h2 class="text-2xl font-bold text-gray-800" id="pageTitle">
+                Tableau de bord
+              </h2>
+              <p class="text-gray-600" id="pageSubtitle">
+                Gestion des utilisateurs et prédictions
+              </p>
+            </div>
+            <div class="flex items-center space-x-4">
+              <!-- Admin Dropdown -->
+              <div class="relative" id="adminDropdown">
+                <button
+                  onclick="toggleAdminDropdown()"
+                  class="flex items-center space-x-2 text-gray-700 hover:text-primary-600 transition-colors cursor-pointer"
+                >
+                  <div
+                    class="w-8 h-8 bg-primary-100 rounded-full flex items-center justify-center"
+                  >
+                    <i class="fas fa-user text-primary-600 text-sm"></i>
+                  </div>
+                  <span class="font-medium">Admin</span>
+                  <i
+                    class="fas fa-chevron-down text-xs transition-transform"
+                    id="dropdownArrow"
+                  ></i>
+                </button>
+
+                <!-- Dropdown Menu -->
+                <div
+                  id="adminDropdownMenu"
+                  class="absolute right-0 mt-2 w-48 bg-white rounded-lg shadow-lg border border-gray-200 hidden z-50"
+                >
+                  <div class="py-1">
+                    <a
+                      href="profile.html"
+                      class="flex items-center px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 transition-colors"
+                    >
+                      <i class="fas fa-user mr-3 text-gray-500"></i>
+                      Mon Profil
+                    </a>
+                    <a
+                      href="history.html"
+                      class="flex items-center px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 transition-colors"
+                    >
+                      <i class="fas fa-history mr-3 text-gray-500"></i>
+                      Historique
+                    </a>
+                    <hr class="my-1 border-gray-200" />
+                    <button
+                      onclick="logout()"
+                      class="flex items-center w-full px-4 py-2 text-sm text-red-600 hover:bg-red-50 transition-colors"
+                    >
+                      <i class="fas fa-sign-out-alt mr-3"></i>
+                      Déconnexion
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </header>
+
+        <!-- Main Content Area -->
+        <main class="flex-1 overflow-y-auto p-6">
+          <!-- Stats Cards -->
+          <div
+            class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8"
+            id="statsCards"
+          >
+            <div
+              class="bg-white rounded-xl shadow-sm p-6 border border-gray-100"
+            >
+              <div class="flex items-center justify-between">
+                <div>
+                  <p class="text-sm font-medium text-gray-600">
+                    Utilisateurs totaux
+                  </p>
+                  <p class="text-2xl font-bold text-gray-900" id="totalUsers">
+                    -
+                  </p>
+                </div>
+                <div
+                  class="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center"
+                >
+                  <i class="fas fa-users text-blue-600 text-xl"></i>
+                </div>
+              </div>
+            </div>
+
+            <div
+              class="bg-white rounded-xl shadow-sm p-6 border border-gray-100"
+            >
+              <div class="flex items-center justify-between">
+                <div>
+                  <p class="text-sm font-medium text-gray-600">
+                    Prédictions totales
+                  </p>
+                  <p
+                    class="text-2xl font-bold text-gray-900"
+                    id="totalPredictions"
+                  >
+                    -
+                  </p>
+                </div>
+                <div
+                  class="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center"
+                >
+                  <i class="fas fa-brain text-green-600 text-xl"></i>
+                </div>
+              </div>
+            </div>
+
+            <div
+              class="bg-white rounded-xl shadow-sm p-6 border border-gray-100"
+            >
+              <div class="flex items-center justify-between">
+                <div>
+                  <p class="text-sm font-medium text-gray-600">
+                    Prédictions aujourd'hui
+                  </p>
+                  <p
+                    class="text-2xl font-bold text-gray-900"
+                    id="todayPredictions"
+                  >
+                    -
+                  </p>
+                </div>
+                <div
+                  class="w-12 h-12 bg-purple-100 rounded-lg flex items-center justify-center"
+                >
+                  <i class="fas fa-chart-line text-purple-600 text-xl"></i>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Users Section -->
+          <div
+            id="usersSection"
+            class="bg-white rounded-xl shadow-sm border border-gray-100 mb-8"
+          >
+            <div class="px-6 py-4 border-b border-gray-200">
+              <div class="flex items-center justify-between">
+                <h3
+                  class="text-lg font-semibold text-gray-800 flex items-center"
+                >
+                  <i class="fas fa-users text-primary-600 mr-2"></i>
+                  Gestion des Utilisateurs
+                </h3>
+                <button
+                  class="bg-primary-600 text-white px-4 py-2 rounded-lg hover:bg-primary-700 transition-colors flex items-center"
+                >
+                  <i class="fas fa-plus mr-2"></i>
+                  Ajouter
+                </button>
+              </div>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="min-w-full">
+                <thead class="bg-gray-50">
+                  <tr>
+                    <th
+                      class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                    >
+                      ID
+                    </th>
+                    <th
+                      class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                    >
+                      Nom
+                    </th>
+                    <th
+                      class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                    >
+                      Email
+                    </th>
+                    <th
+                      class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                    >
+                      Rôle
+                    </th>
+                    <th
+                      class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                    >
+                      Actions
+                    </th>
+                  </tr>
+                </thead>
+                <tbody
+                  id="usersBody"
+                  class="bg-white divide-y divide-gray-200"
+                ></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Predictions Section -->
+          <div
+            id="predictionsSection"
+            class="bg-white rounded-xl shadow-sm border border-gray-100 hidden"
+          >
+            <div class="px-6 py-4 border-b border-gray-200">
+              <div class="flex items-center justify-between">
+                <h3
+                  class="text-lg font-semibold text-gray-800 flex items-center"
+                >
+                  <i class="fas fa-brain text-primary-600 mr-2"></i>
+                  Gestion des Prédictions
+                </h3>
+              </div>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="min-w-full">
+                <thead class="bg-gray-50">
+                  <tr>
+                    <th
+                      class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                    >
+                      ID
+                    </th>
+                    <th
+                      class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                    >
+                      Utilisateur
+                    </th>
+                    <th
+                      class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                    >
+                      Classe prédite
+                    </th>
+                    <th
+                      class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                    >
+                      Date
+                    </th>
+                    <th
+                      class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                    >
+                      Actions
+                    </th>
+                  </tr>
+                </thead>
+                <tbody
+                  id="predictionsBody"
+                  class="bg-white divide-y divide-gray-200"
+                ></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Statistics Section -->
+          <div
+            id="statsSection"
+            class="bg-white rounded-xl shadow-sm border border-gray-100 hidden"
+          >
+            <div class="px-6 py-4 border-b border-gray-200">
+              <h3 class="text-lg font-semibold text-gray-800 flex items-center">
+                <i class="fas fa-chart-bar text-primary-600 mr-2"></i>
+                Statistiques Détaillées
+              </h3>
+            </div>
+            <div class="p-6">
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="bg-gray-50 rounded-lg p-4">
+                  <h4 class="font-semibold text-gray-800 mb-3">
+                    Répartition des Classes
+                  </h4>
+                  <div id="classDistribution" class="space-y-2">
+                    <!-- Will be populated by JavaScript -->
+                  </div>
+                </div>
+                <div class="bg-gray-50 rounded-lg p-4">
+                  <h4 class="font-semibold text-gray-800 mb-3">
+                    Activité Récente
+                  </h4>
+                  <div id="recentActivity" class="space-y-2">
+                    <!-- Will be populated by JavaScript -->
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </main>
+      </div>
+    </div>
+
+    <!-- Modal prédiction -->
+    <div
+      id="predictionModal"
+      class="fixed inset-0 bg-black bg-opacity-50 hidden flex justify-center items-center z-50"
+    >
+      <div class="bg-white rounded-xl shadow-2xl max-w-2xl w-full mx-4">
+        <div class="px-6 py-4 border-b border-gray-200">
+          <h2 class="text-xl font-semibold text-gray-800 flex items-center">
+            <i class="fas fa-brain text-primary-600 mr-2"></i>
+            Détails de la Prédiction
+          </h2>
+        </div>
+        <div class="p-6">
+          <div id="modalContent" class="space-y-4"></div>
+        </div>
+        <div class="px-6 py-4 border-t border-gray-200 flex justify-end">
+          <button
+            onclick="closeModal()"
+            class="bg-gray-500 text-white px-6 py-2 rounded-lg hover:bg-gray-600 transition-colors"
+          >
+            Fermer
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      // --- Vérification token et rôle ---
+      const token = localStorage.getItem("token");
+      const role = (localStorage.getItem("role") || "").toUpperCase();
+      if (!token || role !== "ADMIN") window.location.href = "login.html";
+
+      // --- Admin Dropdown ---
+      function toggleAdminDropdown() {
+        const dropdown = document.getElementById("adminDropdownMenu");
+        const arrow = document.getElementById("dropdownArrow");
+
+        if (dropdown.classList.contains("hidden")) {
+          dropdown.classList.remove("hidden");
+          arrow.style.transform = "rotate(180deg)";
+        } else {
+          dropdown.classList.add("hidden");
+          arrow.style.transform = "rotate(0deg)";
+        }
+      }
+
+      // Close dropdown when clicking outside
+      document.addEventListener("click", function (event) {
+        const dropdown = document.getElementById("adminDropdown");
+        const dropdownMenu = document.getElementById("adminDropdownMenu");
+
+        if (!dropdown.contains(event.target)) {
+          dropdownMenu.classList.add("hidden");
+          document.getElementById("dropdownArrow").style.transform =
+            "rotate(0deg)";
+        }
+      });
+
+      // Logout function
+      function logout() {
+        localStorage.clear();
+        window.location.href = "login.html";
+      }
+
+      // --- Navigation ---
+      function showSection(section) {
+        // Hide all sections
+        document.getElementById("usersSection").classList.add("hidden");
+        document.getElementById("predictionsSection").classList.add("hidden");
+        document.getElementById("statsSection").classList.add("hidden");
+        document.getElementById("statsCards").classList.add("hidden");
+
+        // Remove active states from nav
+        document.querySelectorAll("nav a").forEach((a) => {
+          a.classList.remove(
+            "text-primary-600",
+            "bg-primary-50",
+            "border-r-2",
+            "border-primary-600"
+          );
+          a.classList.add("text-gray-600", "hover:bg-gray-50");
+        });
+
+        // Show selected section
+        if (section === "users") {
+          document.getElementById("usersSection").classList.remove("hidden");
+          document.getElementById("statsCards").classList.remove("hidden");
+          document
+            .getElementById("nav-users")
+            .classList.add(
+              "text-primary-600",
+              "bg-primary-50",
+              "border-r-2",
+              "border-primary-600"
+            );
+          document
+            .getElementById("nav-users")
+            .classList.remove("text-gray-600", "hover:bg-gray-50");
+          document.getElementById("pageTitle").textContent =
+            "Gestion des Utilisateurs";
+          document.getElementById("pageSubtitle").textContent =
+            "Gérer les comptes utilisateurs";
+        } else if (section === "predictions") {
+          document
+            .getElementById("predictionsSection")
+            .classList.remove("hidden");
+          document.getElementById("statsCards").classList.remove("hidden");
+          document
+            .getElementById("nav-predictions")
+            .classList.add(
+              "text-primary-600",
+              "bg-primary-50",
+              "border-r-2",
+              "border-primary-600"
+            );
+          document
+            .getElementById("nav-predictions")
+            .classList.remove("text-gray-600", "hover:bg-gray-50");
+          document.getElementById("pageTitle").textContent =
+            "Gestion des Prédictions";
+          document.getElementById("pageSubtitle").textContent =
+            "Consulter et analyser les prédictions";
+          loadPredictions(); // Reload predictions for the new section
+        } else if (section === "stats") {
+          document.getElementById("statsSection").classList.remove("hidden");
+          document.getElementById("statsCards").classList.remove("hidden");
+          document
+            .getElementById("nav-stats")
+            .classList.add(
+              "text-primary-600",
+              "bg-primary-50",
+              "border-r-2",
+              "border-primary-600"
+            );
+          document
+            .getElementById("nav-stats")
+            .classList.remove("text-gray-600", "hover:bg-gray-50");
+          document.getElementById("pageTitle").textContent = "Statistiques";
+          document.getElementById("pageSubtitle").textContent =
+            "Analyses et rapports détaillés";
+          loadStatistics();
+        }
+      }
+
+      // --- Utilisateurs ---
+      async function loadUsers() {
+        try {
+          const res = await fetch("http://localhost:8000/admin/users", {
+            headers: { Authorization: "Bearer " + token },
+          });
+          const data = await res.json();
+          const tbody = document.getElementById("usersBody");
+          tbody.innerHTML = "";
+
+          // Update stats
+          document.getElementById("totalUsers").textContent = data.length;
+
+          data.forEach((u) => {
+            const tr = document.createElement("tr");
+            tr.classList.add("hover:bg-gray-50");
+            tr.innerHTML = `
+              <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">${
+                u.id
+              }</td>
+              <td class="px-6 py-4 whitespace-nowrap">
+                <div class="flex items-center">
+                  <div class="w-8 h-8 bg-primary-100 rounded-full flex items-center justify-center mr-3">
+                    <i class="fas fa-user text-primary-600 text-sm"></i>
+                  </div>
+                  <div class="text-sm font-medium text-gray-900">${
+                    u.full_name
+                  }</div>
+                </div>
+              </td>
+              <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${
+                u.email
+              }</td>
+              <td class="px-6 py-4 whitespace-nowrap">
+                <span class="inline-flex px-2 py-1 text-xs font-semibold rounded-full ${
+                  u.role === "ADMIN"
+                    ? "bg-red-100 text-red-800"
+                    : "bg-green-100 text-green-800"
+                }">
+                  ${u.role}
+                </span>
+              </td>
+              <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                <button onclick="deleteUser(${
+                  u.id
+                })" class="text-red-600 hover:text-red-900 bg-red-50 hover:bg-red-100 px-3 py-1 rounded-lg transition-colors">
+                  <i class="fas fa-trash mr-1"></i>
+                  Supprimer
+                </button>
+              </td>
+            `;
+            tbody.appendChild(tr);
+          });
+        } catch (err) {
+          console.error(err);
+        }
+      }
+
+      async function deleteUser(id) {
+        if (!confirm("Êtes-vous sûr de vouloir supprimer cet utilisateur ?"))
+          return;
+        try {
+          const res = await fetch(`http://localhost:8000/admin/users/${id}`, {
+            method: "DELETE",
+            headers: { Authorization: "Bearer " + token },
+          });
+          if (res.ok) loadUsers();
+          else alert("Erreur lors de la suppression");
+        } catch (err) {
+          console.error(err);
+        }
+      }
+
+      // --- Prédictions ---
+      async function loadPredictions() {
+        try {
+          const res = await fetch("http://localhost:8000/admin/predictions", {
+            headers: { Authorization: "Bearer " + token },
+          });
+          const data = await res.json();
+          const tbody = document.getElementById("predictionsBody");
+          tbody.innerHTML = "";
+
+          // Update stats
+          document.getElementById("totalPredictions").textContent = data.length;
+
+          // Calculate today's predictions
+          const today = new Date().toISOString().split("T")[0];
+          const todayCount = data.filter(
+            (p) => p.created_at && p.created_at.startsWith(today)
+          ).length;
+          document.getElementById("todayPredictions").textContent = todayCount;
+
+          data.forEach((p) => {
+            const tr = document.createElement("tr");
+            tr.classList.add("hover:bg-gray-50");
+            tr.innerHTML = `
+              <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">${
+                p.id
+              }</td>
+              <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${
+                p.user_id
+              }</td>
+              <td class="px-6 py-4 whitespace-nowrap">
+                <span class="inline-flex px-2 py-1 text-xs font-semibold rounded-full bg-blue-100 text-blue-800">
+                  ${p.prediction}
+                </span>
+              </td>
+              <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                ${
+                  p.created_at
+                    ? new Date(p.created_at).toLocaleDateString("fr-FR")
+                    : "-"
+                }
+              </td>
+              <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                <button onclick='showDetails(${JSON.stringify(
+                  p
+                )})' class="text-primary-600 hover:text-primary-900 bg-primary-50 hover:bg-primary-100 px-3 py-1 rounded-lg transition-colors">
+                  <i class="fas fa-eye mr-1"></i>
+                  Détails
+                </button>
+              </td>
+            `;
+            tbody.appendChild(tr);
+          });
+        } catch (err) {
+          console.error(err);
+        }
+      }
+
+      // --- Statistiques ---
+      async function loadStatistics() {
+        try {
+          const res = await fetch("http://localhost:8000/admin/predictions", {
+            headers: { Authorization: "Bearer " + token },
+          });
+          const data = await res.json();
+
+          // Class distribution
+          const classCount = {};
+          data.forEach((p) => {
+            classCount[p.prediction] = (classCount[p.prediction] || 0) + 1;
+          });
+
+          const classDistributionHtml = Object.entries(classCount)
+            .map(
+              ([className, count]) => `
+              <div class="flex justify-between items-center py-2">
+                <span class="text-gray-700">${className}</span>
+                <span class="font-semibold text-primary-600">${count}</span>
+              </div>
+            `
+            )
+            .join("");
+
+          document.getElementById("classDistribution").innerHTML =
+            classDistributionHtml;
+
+          // Recent activity (last 5 predictions)
+          const recentActivityHtml = data
+            .sort((a, b) => new Date(b.created_at) - new Date(a.created_at))
+            .slice(0, 5)
+            .map(
+              (p) => `
+              <div class="flex justify-between items-center py-2 border-b border-gray-200 last:border-b-0">
+                <div>
+                  <p class="text-sm font-medium text-gray-800">${p.user_id}</p>
+                  <p class="text-xs text-gray-500">${p.prediction}</p>
+                </div>
+                <span class="text-xs text-gray-500">${
+                  p.created_at
+                    ? new Date(p.created_at).toLocaleDateString("fr-FR")
+                    : "N/A"
+                }</span>
+              </div>
+            `
+            )
+            .join("");
+
+          document.getElementById("recentActivity").innerHTML =
+            recentActivityHtml;
+        } catch (err) {
+          console.error(err);
+        }
+      }
+
+      function showDetails(pred) {
+        let probs = {};
+        try {
+          probs =
+            typeof pred.probabilities === "string"
+              ? JSON.parse(pred.probabilities)
+              : pred.probabilities;
+        } catch {}
+
+        const probsHtml = Object.entries(probs)
+          .map(
+            ([k, v]) => `
+            <div class="flex justify-between items-center py-2 border-b border-gray-100 last:border-b-0">
+              <span class="font-medium text-gray-700">${k}</span>
+              <span class="text-primary-600 font-semibold">${(v * 100).toFixed(
+                2
+              )}%</span>
+            </div>
+          `
+          )
+          .join("");
+
+        document.getElementById("modalContent").innerHTML = `
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div>
+              <h4 class="font-semibold text-gray-800 mb-3">Informations générales</h4>
+              <div class="space-y-2">
+                <p><span class="font-medium text-gray-600">ID :</span> <span class="text-gray-800">${
+                  pred.id
+                }</span></p>
+                <p><span class="font-medium text-gray-600">Utilisateur :</span> <span class="text-gray-800">${
+                  pred.user_id
+                }</span></p>
+                <p><span class="font-medium text-gray-600">Classe prédite :</span> 
+                  <span class="inline-flex px-2 py-1 text-xs font-semibold rounded-full bg-blue-100 text-blue-800 ml-2">
+                    ${pred.prediction}
+                  </span>
+                </p>
+                <p><span class="font-medium text-gray-600">Date :</span> 
+                  <span class="text-gray-800">${
+                    pred.created_at
+                      ? new Date(pred.created_at).toLocaleString("fr-FR")
+                      : "N/A"
+                  }</span>
+                </p>
+              </div>
+            </div>
+            <div>
+              <h4 class="font-semibold text-gray-800 mb-3">Probabilités</h4>
+              <div class="bg-gray-50 rounded-lg p-4">
+                ${
+                  probsHtml ||
+                  '<p class="text-gray-500">Aucune donnée de probabilité disponible</p>'
+                }
+              </div>
+            </div>
+          </div>
+        `;
+        document.getElementById("predictionModal").classList.remove("hidden");
+      }
+
+      function closeModal() {
+        document.getElementById("predictionModal").classList.add("hidden");
+      }
+
+      // --- Initialisation ---
+      loadUsers();
+      loadPredictions();
+    </script>
+  </body>
+</html>
